@@ -22,7 +22,7 @@ export const CFG = {
   TRAP_R: 24,               // radius in which a moving ball is trapped
   AI_SHOT_COOLDOWN: 1.2,   // seconds between shots, per team
   AI_SHOOT_DIST: 300, AI_SHOOT_HALF: 130, // must be in front of goal
-  CAM_ZOOM_PLAY: 1.35, CAM_ZOOM_WIDE: 1.0,
+  CAM_ZOOM_PLAY: 1.22, CAM_ZOOM_WIDE: 1.0,
   CAM_LAG: 4.5,             // camera smoothing rate
 };
 

@@ -154,7 +154,7 @@ function drawGoals(ctx, m) {
   for (const side of ['L', 'R']) {
     const gx = side === 'L' ? ox : ox + CFG.PITCH_W;
     const out = side === 'L' ? -1 : 1;
-    const bulge = m.netBulge && m.netBulge.side === side ? Math.sin((1 - m.netBulge.t / 0.9) * Math.PI) * 10 : 0;
+    const bulge = m.netBulge && m.netBulge.side === side ? Math.sin((1 - m.netBulge.t / 0.9) * Math.PI) * 14 : 0;
     // Net box.
     ctx.fillStyle = 'rgba(244,251,244,0.10)';
     ctx.fillRect(Math.min(gx, gx + out * d), cy - half, d, CFG.GOAL_W);
@@ -319,8 +319,10 @@ function drawTitle(ctx, m) {
 
 function drawGoalBanner(ctx, m) {
   const g = m.goalInfo;
+  // Dim band stays centred on the text so the goal mouths at the frame
+  // edges — where the ball sits in the net — stay undimmed and readable.
   ctx.fillStyle = 'rgba(16,24,32,0.45)';
-  ctx.fillRect(0, 250, CFG.W, 150);
+  ctx.fillRect(290, 250, CFG.W - 580, 150);
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   ctx.fillStyle = '#ffd166';
   ctx.font = 'bold 72px system-ui, sans-serif';

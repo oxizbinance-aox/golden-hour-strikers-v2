@@ -35,7 +35,7 @@ export function stageShot(shot, seed = 7) {
     return { m, staged: 'mid-play' };
   }
   if (shot === 'goal') {
-    // Play until a goal lands, then hold the banner ~1.2s in.
+    // Play until a goal lands, then hold the banner ~0.5s in.
     let steps = 0;
     while (m.phase !== 'goal' && steps < MAX_STEPS) { step(m, autopilotInput(m)); steps++; }
     if (m.phase !== 'goal') {
@@ -46,9 +46,19 @@ export function stageShot(shot, seed = 7) {
       const b = m.ball;
       b.owner = null; b.x = CFG.PITCH_W - 4; b.y = 272; b.vx = 300; b.vy = 0;
       b.lastTouch = 'C';
-      step(m, autopilotInput(m));
+      let g = 0;
+      while (m.phase !== 'goal' && g++ < 60 * 3) step(m, autopilotInput(m));
     }
-    runSteps(m, 72, () => ({ mx: 0, my: 0, sprint: false, shootHeld: false, shootReleased: false, passPressed: false, switchPressed: false }));
+    // Stage the moment for the frame: ball dead-centre in the mouth, fully
+    // inside the net (goal line + depth - 10), so it reads as IN the net
+    // rather than on the line. Hold ~0.5s in: the net bulge is near its
+    // peak (it dies at 0.9s) and the confetti is still dense at the goal.
+    if (m.phase === 'goal') {
+      const side = m.goalInfo.team === 'C' ? 'R' : 'L';
+      m.ball.x = side === 'R' ? CFG.PITCH_W + CFG.GOAL_DEPTH - 10 : -(CFG.GOAL_DEPTH - 10);
+      m.ball.y = 272;
+    }
+    runSteps(m, 30, () => ({ mx: 0, my: 0, sprint: false, shootHeld: false, shootReleased: false, passPressed: false, switchPressed: false }));
     return { m, staged: 'goal', natural: m.phase === 'goal' };
   }
   // end: a whole match, autopilot vs AI, real final stats.

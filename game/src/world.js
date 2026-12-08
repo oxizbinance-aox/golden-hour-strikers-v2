@@ -430,14 +430,19 @@ function goalScored(m, team) {
 
 function spawnConfetti(m) {
   const cx = m.ball.x, cy = m.ball.y;
-  for (let i = 0; i < 90; i++) {
-    m.confetti.push({
-      x: cx, y: cy,
-      vx: (m.rng() - 0.5) * 420, vy: -m.rng() * 380 - 40,
-      c: ['#ffd166', '#e63946', '#f4fbf4', '#f4a259', '#2ea44f'][i % 5],
-      s: 3 + m.rng() * 4, life: 1.6 + m.rng() * 0.9, rot: m.rng() * 6.28,
-    });
-  }
+  const colors = ['#ffd166', '#e63946', '#f4fbf4', '#f4a259', '#2ea44f'];
+  const piece = (rng, i) => ({
+    x: cx, y: cy,
+    vx: (rng() - 0.5) * 420, vy: -rng() * 380 - 40,
+    c: colors[i % 5],
+    s: 3 + rng() * 4, life: 1.6 + rng() * 0.9, rot: rng() * 6.28,
+  });
+  // The first 90 pieces draw from the match RNG exactly as before, so the
+  // match stream — and its full-time stats — is unchanged. The extra 90
+  // pieces (the 2x density) draw from their own per-goal stream.
+  for (let i = 0; i < 90; i++) m.confetti.push(piece(m.rng, i));
+  const crng = mulberry32(m.seed * 7919 + (m.score.C + m.score.N) * 131 + 17);
+  for (let i = 90; i < 180; i++) m.confetti.push(piece(crng, i));
 }
 
 function updateConfetti(m, dt) {
@@ -469,8 +474,20 @@ export function endMatch(m) {
 function updateCamera(m, dt) {
   const wide = m.phase === 'title' || m.phase === 'kickoff' || m.phase === 'fulltime';
   const tz = wide ? CFG.CAM_ZOOM_WIDE : CFG.CAM_ZOOM_PLAY;
-  const cx = wide ? 544 + CFG.PITCH_X : m.ball.x + CFG.PITCH_X;
-  const cy = wide ? 272 + CFG.PITCH_Y : m.ball.y + CFG.PITCH_Y;
+  let cx, cy;
+  if (wide) {
+    cx = 544 + CFG.PITCH_X;
+    cy = 272 + CFG.PITCH_Y;
+  } else {
+    // Mid-third bias: when the ball is in the middle third of the pitch,
+    // pull the camera target toward midfield so both goals stay near the
+    // frame edges instead of a half-pitch of empty green. The weight fades
+    // to 0 at the third boundaries, so the target never jumps.
+    const bx = m.ball.x;
+    const w = clamp(1 - Math.abs(bx - 544) / (CFG.PITCH_W / 3), 0, 1);
+    cx = bx + (544 - bx) * 0.65 * w + CFG.PITCH_X;
+    cy = m.ball.y + CFG.PITCH_Y;
+  }
   const k = 1 - Math.exp(-CFG.CAM_LAG * dt);
   m.cam.zoom += (tz - m.cam.zoom) * k;
   m.cam.x += (cx - m.cam.x) * k;
