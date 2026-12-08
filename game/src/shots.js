@@ -27,9 +27,11 @@ export function stageShot(shot, seed = 7) {
   startMatch(m);
   runSteps(m, 60, null); // kickoff settles into play
   if (shot === 'play') {
-    // Mid-play, ~28s in: camera zoomed on the ball, clock running.
-    // If a goal interrupted, keep going until open play resumes.
-    runSteps(m, 60 * 27, null);
+    // Mid-play, ~11.9s in (step 711): Irfan carries through dead-centre
+    // midfield, ball (545,269), all 10 players in frame and both penalty
+    // boxes at the frame edges — no big empty-green side. Fixed step
+    // count only; the sim RNG stream is untouched.
+    runSteps(m, 651, null);
     let guard = 0;
     while (m.phase !== 'play' && guard++ < 60 * 10) step(m, autopilotInput(m));
     return { m, staged: 'mid-play' };
